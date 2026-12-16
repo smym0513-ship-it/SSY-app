@@ -301,9 +301,9 @@
   </div>
 
   <script>
-    const MODEL_REPORT = 'gemini-4-hydrogen';
-    const MODEL_CHAT = 'gemini-3.5-flash-lite';
-
+    const MODEL_REPORT = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+    const MODEL_CHAT = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+    
     let state = {
       name: '',
       gender: '남성',
@@ -402,25 +402,35 @@
       lucide.createIcons();
     }
 
-    async function callGeminiAPI(payload, model) {
-      const response = await fetch('/api/gemini', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model,
-          payload
-        })
-      });
+    async function callGeminiAPI(payload, models) {
+      const modelList = Array.isArray(models) ? models : [models];
+      let lastError = null;
 
-      const data = await response.json();
-      if (!response.ok || data.error) {
-        const errMsg = typeof data.error === 'string' ? data.error : (data.error?.message || 'AI 응답 중 오류가 발생했습니다.');
-        throw new Error(errMsg);
+      for (const model of modelList) {
+        try {
+          const response = await fetch('/api/gemini', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model, payload })
+          });
+
+          const data = await response.json();
+          if (!response.ok || data.error) {
+            const errMsg = typeof data.error === 'string'
+              ? data.error
+              : (data.error?.message || 'AI 응답 중 오류가 발생했습니다.');
+            throw new Error(errMsg);
+          }
+
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('AI 응답 텍스트가 비어 있습니다.');
+          return text;
+        } catch (err) {
+          lastError = err;
+        }
       }
 
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error('AI 응답 텍스트가 비어 있습니다.');
-      return text;
+      throw lastError || new Error('AI 서버와 연결하지 못했습니다.');
     }
 
     function getReportPrompt() {
