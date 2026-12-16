@@ -40,10 +40,8 @@
 </head>
 <body class="min-h-screen flex items-center justify-center p-0 sm:p-4">
 
-  <!-- 스마트폰 세로 비율 컨테이너 -->
   <div class="w-full sm:w-[390px] h-screen sm:h-[780px] bg-[#f4f9fd] sm:rounded-[36px] sm:shadow-2xl sm:border-[6px] sm:border-slate-800 flex flex-col overflow-hidden relative">
 
-    <!-- 상단 헤더 -->
     <header class="bg-gradient-to-r from-sky-500 to-blue-500 text-white px-5 py-3.5 flex items-center justify-between shrink-0 shadow-sm">
       <div class="flex items-center gap-2">
         <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
@@ -60,13 +58,11 @@
       </button>
     </header>
 
-    <!-- 메인 콘텐츠 영역 -->
     <main class="flex-1 overflow-y-auto no-scrollbar p-4 flex flex-col">
 
       <!-- 탭 1: 상황 입력 -->
       <section id="tab-input" class="space-y-3.5 pb-4">
 
-        <!-- 1. 내 프로필 입력 -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100">
           <div class="flex items-center justify-between mb-2.5">
             <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full">1. 내 정보 입력</span>
@@ -88,7 +84,6 @@
           </div>
         </div>
 
-        <!-- 2. 상담 스타일 선택 -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100">
           <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full inline-block mb-3">2. 어떤 스타일로 들어줄까?</span>
           <div class="grid grid-cols-3 gap-2">
@@ -110,7 +105,6 @@
           </div>
         </div>
 
-        <!-- 3. 현재 관계 단계 -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100">
           <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full inline-block mb-3">3. 현재 관계 단계</span>
           <div class="flex flex-wrap gap-1.5">
@@ -122,7 +116,6 @@
           </div>
         </div>
 
-        <!-- 4. 구체적인 설명 및 대화내용 붙여넣기 -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full">4. 구체적인 설명 및 대화내용 붙여넣기</span>
@@ -142,7 +135,6 @@
           ></textarea>
         </div>
 
-        <!-- 분석 실행 버튼 -->
         <button
           id="analyze-btn"
           onclick="analyzeSituation()"
@@ -168,7 +160,6 @@
         </div>
 
         <div id="report-content" class="hidden space-y-3.5">
-          <!-- 상단 요약 & 호감도 카드 -->
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-sky-100 text-center">
             <div class="flex items-center justify-center gap-1.5 mb-3">
               <span id="report-signal-badge" class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-700">그린라이트 시그널</span>
@@ -187,7 +178,6 @@
             <h2 id="report-headline" class="text-sm font-bold text-slate-800 mt-1"></h2>
           </div>
 
-          <!-- 6각형 연애 시그널 레이더 그래프 카드 -->
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100">
             <div class="flex items-center justify-between mb-1">
               <h3 class="text-xs font-bold text-sky-600 flex items-center gap-1.5">
@@ -198,16 +188,13 @@
             </div>
             <p class="text-[11px] text-slate-500 mb-2">대화 온도와 관계 흐름을 6가지 영역으로 분석한 결과야 :)</p>
 
-            <!-- 커스텀 하늘색 SVG 육각형 레이더 차트 -->
             <div class="bg-gradient-to-b from-sky-50/70 to-white rounded-xl border border-sky-100/80 py-2 flex justify-center">
               <svg id="radar-svg" viewBox="0 0 280 230" class="w-full max-w-[280px] h-auto overflow-visible"></svg>
             </div>
 
-            <!-- 6대 지표 미니 스탯 카드 그리드 -->
             <div id="radar-stats-grid" class="grid grid-cols-2 gap-2 mt-3"></div>
           </div>
 
-          <!-- 핵심 상황 & 속마음 분석 -->
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-3">
             <div>
               <h3 class="text-xs font-bold text-sky-600 flex items-center gap-1.5 mb-1.5">
@@ -225,7 +212,6 @@
             </div>
           </div>
 
-          <!-- 후속 상담 이동 버튼 -->
           <button onclick="switchTab('chat')" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 rounded-2xl text-xs shadow-sm transition flex items-center justify-center gap-1.5">
             <i data-lucide="messages-square" class="w-4 h-4"></i>
             <span>AI 상담톡에서 더 이야기 나누기</span>
@@ -235,7 +221,6 @@
 
       <!-- 탭 3: AI 상담톡 -->
       <section id="tab-chat" class="hidden flex-1 flex flex-col min-h-0">
-        <!-- 상단 상담 진행도 & 리포트 제작 바 -->
         <div class="bg-white rounded-2xl p-3 mb-3 border border-sky-100 shadow-xs shrink-0 flex items-center justify-between gap-3">
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between mb-1">
@@ -257,10 +242,8 @@
           </button>
         </div>
 
-        <!-- 카톡 스타일 말풍선 영역 -->
         <div id="chat-messages" class="flex-1 space-y-2 overflow-y-auto no-scrollbar pb-2 px-0.5"></div>
 
-        <!-- 하단 입력창 -->
         <form onsubmit="submitChatMessage(event)" class="pt-2 mt-auto flex gap-2 shrink-0">
           <input
             id="followup-input"
@@ -301,9 +284,9 @@
   </div>
 
   <script>
-    const MODEL_REPORT = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
-    const MODEL_CHAT = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
-    
+    const MODEL_REPORT = 'gemini-4-hydrogen';
+    const MODEL_CHAT = 'gemini-3.5-flash-lite';
+
     let state = {
       name: '',
       gender: '남성',
@@ -402,35 +385,44 @@
       lucide.createIcons();
     }
 
-    async function callGeminiAPI(payload, models) {
-      const modelList = Array.isArray(models) ? models : [models];
-      let lastError = null;
+    async function callGeminiAPI(payload, model) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
 
-      for (const model of modelList) {
+      try {
+        const response = await fetch('/api/gemini', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, payload }),
+          signal: controller.signal
+        });
+
+        const rawText = await response.text();
+        let data;
         try {
-          const response = await fetch('/api/gemini', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model, payload })
-          });
-
-          const data = await response.json();
-          if (!response.ok || data.error) {
-            const errMsg = typeof data.error === 'string'
-              ? data.error
-              : (data.error?.message || 'AI 응답 중 오류가 발생했습니다.');
-            throw new Error(errMsg);
-          }
-
-          const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) throw new Error('AI 응답 텍스트가 비어 있습니다.');
-          return text;
-        } catch (err) {
-          lastError = err;
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error('서버 응답이 지연되어 다시 시도가 필요해요.');
         }
-      }
 
-      throw lastError || new Error('AI 서버와 연결하지 못했습니다.');
+        if (!response.ok || data.error) {
+          const errMsg = typeof data.error === 'string'
+            ? data.error
+            : (data.error?.message || 'AI 응답 중 오류가 발생했습니다.');
+          throw new Error(errMsg);
+        }
+
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('AI 응답 텍스트가 비어 있습니다.');
+        return text;
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          throw new Error('응답 시간이 초과되었어요. 다시 한 번 눌러주세요!');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     function getReportPrompt() {
@@ -447,12 +439,12 @@
   "archetype": "관계 성향 요약 타이틀 (예: 다정한 티키타카형, 신중한 탐색형 등 8자 이내)",
   "headline": "한 줄 핵심 요약 (친근한 친구 말투)",
   "metrics": {
-    "affection": 0~100 숫자 (호감 시그널),
-    "chemistry": 0~100 숫자 (대화 티키타카),
-    "initiative": 0~100 숫자 (적극성·추진력),
-    "empathy": 0~100 숫자 (감정 공감도),
-    "balance": 0~100 숫자 (밀당 밸런스),
-    "stability": 0~100 숫자 (신중함·안정감)
+    "affection": 0~100 숫자,
+    "chemistry": 0~100 숫자,
+    "initiative": 0~100 숫자,
+    "empathy": 0~100 숫자,
+    "balance": 0~100 숫자,
+    "stability": 0~100 숫자
   },
   "mind": "상대방 속마음과 대화 패턴 분석 (3~4문장, 부드러운 친구 말투와 이모티콘 포함)",
   "advice": "지금 챙겨야 할 행동 조언 (2~3문장, '~하면 더 좋을 것 같아! :)' 같은 따뜻한 말투)",
