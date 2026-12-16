@@ -189,4 +189,631 @@
 
           <!-- 6각형 연애 시그널 레이더 그래프 카드 -->
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100">
-            <div class="flex items-center justify-between mb
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-xs font-bold text-sky-600 flex items-center gap-1.5">
+                <i data-lucide="hexagon" class="w-4 h-4"></i>
+                <span>연애 시그널 밸런스 그래프</span>
+              </h3>
+              <span class="text-[10px] text-slate-400 font-medium">6대 핵심 지표</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mb-2">대화 온도와 관계 흐름을 6가지 영역으로 분석한 결과야 :)</p>
+
+            <!-- 커스텀 하늘색 SVG 육각형 레이더 차트 -->
+            <div class="bg-gradient-to-b from-sky-50/70 to-white rounded-xl border border-sky-100/80 py-2 flex justify-center">
+              <svg id="radar-svg" viewBox="0 0 280 230" class="w-full max-w-[280px] h-auto overflow-visible"></svg>
+            </div>
+
+            <!-- 6대 지표 미니 스탯 카드 그리드 -->
+            <div id="radar-stats-grid" class="grid grid-cols-2 gap-2 mt-3"></div>
+          </div>
+
+          <!-- 핵심 상황 & 속마음 분석 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-3">
+            <div>
+              <h3 class="text-xs font-bold text-sky-600 flex items-center gap-1.5 mb-1.5">
+                <i data-lucide="message-circle-heart" class="w-4 h-4"></i>
+                <span>상대방 속마음 & 대화 패턴 분석</span>
+              </h3>
+              <p id="report-mind" class="text-xs text-slate-700 leading-relaxed bg-sky-50/50 p-3 rounded-xl"></p>
+            </div>
+            <div>
+              <h3 class="text-xs font-bold text-sky-600 flex items-center gap-1.5 mb-1.5">
+                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                <span>지금 챙겨야 할 핵심 포인트</span>
+              </h3>
+              <p id="report-advice" class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl"></p>
+            </div>
+          </div>
+
+          <!-- 후속 상담 이동 버튼 -->
+          <button onclick="switchTab('chat')" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 rounded-2xl text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+            <i data-lucide="messages-square" class="w-4 h-4"></i>
+            <span>AI 상담톡에서 더 이야기 나누기</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 탭 3: AI 상담톡 -->
+      <section id="tab-chat" class="hidden flex-1 flex flex-col min-h-0">
+        <!-- 상단 상담 진행도 & 리포트 제작 바 -->
+        <div class="bg-white rounded-2xl p-3 mb-3 border border-sky-100 shadow-xs shrink-0 flex items-center justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold text-slate-700">상담 진행도</span>
+              <span id="progress-percent" class="text-[11px] font-extrabold text-sky-600">15%</span>
+            </div>
+            <div class="w-full h-2 bg-sky-100 rounded-full overflow-hidden">
+              <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-blue-500 rounded-full transition-all duration-500" style="width: 15%"></div>
+            </div>
+            <p id="progress-hint" class="text-[10px] text-slate-400 mt-1 truncate">대화를 나눌수록 리포트가 더 정확해져 :)</p>
+          </div>
+          <button
+            type="button"
+            onclick="generateReportFromChat()"
+            class="bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-bold px-3 py-2 rounded-xl shadow-xs transition shrink-0 flex items-center gap-1"
+          >
+            <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i>
+            <span>리포트 제작</span>
+          </button>
+        </div>
+
+        <!-- 카톡 스타일 말풍선 영역 -->
+        <div id="chat-messages" class="flex-1 space-y-2 overflow-y-auto no-scrollbar pb-2 px-0.5"></div>
+
+        <!-- 하단 입력창 -->
+        <form onsubmit="submitChatMessage(event)" class="pt-2 mt-auto flex gap-2 shrink-0">
+          <input
+            id="followup-input"
+            type="text"
+            placeholder="카톡 보내듯 편하게 답장해 줘 :)"
+            class="flex-1 min-w-0 bg-white border border-sky-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-sky-500 shadow-sm"
+          />
+          <button type="submit" id="chat-send-btn" class="bg-sky-500 hover:bg-sky-600 text-white px-3.5 rounded-xl flex items-center justify-center shadow-sm transition shrink-0">
+            <i data-lucide="arrow-up" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </section>
+
+    </main>
+
+    <!-- 로딩 오버레이 -->
+    <div id="loading-overlay" class="hidden absolute inset-0 bg-white/85 backdrop-blur-xs z-30 flex flex-col items-center justify-center p-6 text-center">
+      <div class="w-12 h-12 border-4 border-sky-200 border-t-sky-500 rounded-full animate-spin mb-3"></div>
+      <p id="loading-text" class="text-sm font-bold text-slate-800">상황이랑 대화 흐름을 꼼꼼히 읽고 있어 :)</p>
+      <p class="text-xs text-slate-500 mt-1">잠시만 기다려 줘!</p>
+    </div>
+
+    <!-- 하단 3단 네비게이션 탭 -->
+    <nav class="bg-white border-t border-slate-200 px-2 py-2 grid grid-cols-3 shrink-0">
+      <button onclick="switchTab('input')" id="nav-input" class="nav-btn text-sky-600 flex flex-col items-center justify-center py-1 gap-1">
+        <i data-lucide="pen-square" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold">상황 입력</span>
+      </button>
+      <button onclick="switchTab('report')" id="nav-report" class="nav-btn text-slate-400 flex flex-col items-center justify-center py-1 gap-1">
+        <i data-lucide="hexagon" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">분석 리포트</span>
+      </button>
+      <button onclick="switchTab('chat')" id="nav-chat" class="nav-btn text-slate-400 flex flex-col items-center justify-center py-1 gap-1">
+        <i data-lucide="message-circle" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">AI 상담톡</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const MODEL_REPORT = 'gemini-4-hydrogen';
+    const MODEL_CHAT = 'gemini-3.5-flash-lite';
+
+    let state = {
+      name: '',
+      gender: '남성',
+      persona: '다정한 공감러',
+      stage: '초기 썸',
+      progress: 15,
+      lastSituation: '',
+      lastReport: null,
+      chatHistory: [],
+      isDelivering: false
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initChatGreeting();
+    });
+
+    function getCallName() {
+      const trimmed = state.name.trim();
+      if (!trimmed) return '친구';
+      if (trimmed.length >= 3) {
+        return trimmed.slice(-2) + '님';
+      }
+      return trimmed + '님';
+    }
+
+    function handleNameInput() {
+      state.name = document.getElementById('user-name').value;
+      document.getElementById('call-name-preview').textContent = `호칭: ${getCallName()}`;
+    }
+
+    function selectGender(gender) {
+      state.gender = gender;
+      const maleBtn = document.getElementById('gender-male');
+      const femaleBtn = document.getElementById('gender-female');
+      if (gender === '남성') {
+        maleBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white shadow-sm transition';
+        femaleBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-700 transition';
+      } else {
+        femaleBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white shadow-sm transition';
+        maleBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-700 transition';
+      }
+    }
+
+    function selectPersona(persona) {
+      state.persona = persona;
+      document.querySelectorAll('.persona-btn').forEach(btn => {
+        if (btn.dataset.persona === persona) {
+          btn.className = 'persona-btn active border-2 border-sky-500 bg-sky-50/70 rounded-xl p-2.5 text-center transition';
+        } else {
+          btn.className = 'persona-btn border border-slate-200 bg-white hover:bg-slate-50 rounded-xl p-2.5 text-center transition';
+        }
+      });
+    }
+
+    function selectStage(stage) {
+      state.stage = stage;
+      document.querySelectorAll('.stage-btn').forEach(btn => {
+        if (btn.dataset.stage === stage) {
+          btn.className = 'stage-btn active px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-500 text-white transition';
+        } else {
+          btn.className = 'stage-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        }
+      });
+    }
+
+    function clearChatInput() {
+      document.getElementById('chat-input').value = '';
+    }
+
+    function updateProgress(newVal) {
+      state.progress = Math.max(15, Math.min(100, newVal));
+      document.getElementById('progress-percent').textContent = `${state.progress}%`;
+      document.getElementById('progress-bar').style.width = `${state.progress}%`;
+      const hint = document.getElementById('progress-hint');
+      if (state.progress >= 60) {
+        hint.textContent = '충분히 이야기했어! 지금 리포트 제작해 볼까? :)';
+      } else {
+        hint.textContent = '대화를 나눌수록 리포트가 더 정확해져 :)';
+      }
+    }
+
+    function switchTab(tabName) {
+      ['input', 'report', 'chat'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const nav = document.getElementById(`nav-${t}`);
+        nav.classList.remove('text-sky-600');
+        nav.classList.add('text-slate-400');
+      });
+
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      activeNav.classList.remove('text-slate-400');
+      activeNav.classList.add('text-sky-600');
+
+      lucide.createIcons();
+    }
+
+    async function callGeminiAPI(payload, model) {
+      const response = await fetch('/api/gemini', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          payload
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok || data.error) {
+        const errMsg = typeof data.error === 'string' ? data.error : (data.error?.message || 'AI 응답 중 오류가 발생했습니다.');
+        throw new Error(errMsg);
+      }
+
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('AI 응답 텍스트가 비어 있습니다.');
+      return text;
+    }
+
+    function getReportPrompt() {
+      const callName = getCallName();
+      return `너는 20~30대 연애와 썸 심리를 꿰뚫어 보는 친근한 연애 상담 친구야.
+사용자 호칭은 "${callName}", 성별은 "${state.gender}", 선택한 상담 스타일은 "${state.persona}", 현재 관계 단계는 "${state.stage}"야.
+규칙:
+1. 딱딱한 존댓말 대신 다정하고 편한 친구 같은 말투("네 ${callName}~", "~할 것 같아! :)", "ㅎㅎ")를 사용해.
+2. 20~30대 실제 카톡 감성(답장 속도, 이모티콘, 선톡, 약속 뉘앙스 등)을 반영해 현실적으로 분석해.
+3. 반드시 아래 순수 JSON 형식으로만 응답해:
+{
+  "score": 0에서 100 사이 숫자,
+  "signal": "그린라이트 🟢" 또는 "썸 진행중 🌤️" 또는 "주의 필요 ☁️",
+  "archetype": "관계 성향 요약 타이틀 (예: 다정한 티키타카형, 신중한 탐색형 등 8자 이내)",
+  "headline": "한 줄 핵심 요약 (친근한 친구 말투)",
+  "metrics": {
+    "affection": 0~100 숫자 (호감 시그널),
+    "chemistry": 0~100 숫자 (대화 티키타카),
+    "initiative": 0~100 숫자 (적극성·추진력),
+    "empathy": 0~100 숫자 (감정 공감도),
+    "balance": 0~100 숫자 (밀당 밸런스),
+    "stability": 0~100 숫자 (신중함·안정감)
+  },
+  "mind": "상대방 속마음과 대화 패턴 분석 (3~4문장, 부드러운 친구 말투와 이모티콘 포함)",
+  "advice": "지금 챙겨야 할 행동 조언 (2~3문장, '~하면 더 좋을 것 같아! :)' 같은 따뜻한 말투)",
+  "chatBubbles": [
+    "카톡처럼 짧게 끊어 보내는 첫 번째 인사/핵심 멘트",
+    "두 번째 짧은 말풍선 멘트",
+    "세 번째로 질문을 던지며 대화를 이어가는 말풍선 멘트"
+  ]
+}`;
+    }
+
+    async function analyzeSituation() {
+      const input = document.getElementById('chat-input').value.trim();
+      if (!input) {
+        alert('고민이나 대화 내용을 먼저 적어줘! :)');
+        return;
+      }
+
+      const callName = getCallName();
+      state.lastSituation = input;
+
+      const overlay = document.getElementById('loading-overlay');
+      document.getElementById('loading-text').textContent = `${callName}의 상황과 대화 흐름을 꼼꼼히 읽고 있어 :)`;
+      overlay.classList.remove('hidden');
+
+      try {
+        const rawText = await callGeminiAPI({
+          systemInstruction: { parts: [{ text: getReportPrompt() }] },
+          contents: [{ role: 'user', parts: [{ text: input }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.7
+          }
+        }, MODEL_REPORT);
+
+        const cleaned = rawText.replace(/```json|```/g, '').trim();
+        const result = JSON.parse(cleaned);
+        state.lastReport = result;
+
+        updateProgress(65);
+        renderReport(result);
+        setupChatAfterAnalysis(result);
+        switchTab('report');
+      } catch (err) {
+        alert(`분석 중 문제가 생겼어: ${err.message}`);
+      } finally {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    async function generateReportFromChat() {
+      if (state.chatHistory.length < 2 && !state.lastSituation) {
+        alert('먼저 AI 상담톡에서 고민을 조금만 더 들려줄래? :)');
+        return;
+      }
+
+      const callName = getCallName();
+      const overlay = document.getElementById('loading-overlay');
+      document.getElementById('loading-text').textContent = `${callName}와 나눈 대화를 정리해서 리포트를 만들고 있어 :)`;
+      overlay.classList.remove('hidden');
+
+      const transcript = state.chatHistory
+        .map(m => `${m.role === 'user' ? '나' : '상담친구'}: ${m.parts[0].text}`)
+        .join('\n');
+
+      try {
+        const rawText = await callGeminiAPI({
+          systemInstruction: { parts: [{ text: getReportPrompt() }] },
+          contents: [{ role: 'user', parts: [{ text: `지금까지 나눈 상담 대화 내용이야:\n${transcript}` }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.7
+          }
+        }, MODEL_REPORT);
+
+        const cleaned = rawText.replace(/```json|```/g, '').trim();
+        const result = JSON.parse(cleaned);
+        state.lastReport = result;
+
+        updateProgress(100);
+        renderReport(result);
+        switchTab('report');
+      } catch (err) {
+        alert(`리포트 생성 중 문제가 생겼어: ${err.message}`);
+      } finally {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function renderReport(data) {
+      document.getElementById('report-empty').classList.add('hidden');
+      document.getElementById('report-content').classList.remove('hidden');
+
+      const score = Math.max(0, Math.min(100, Number(data.score) || 50));
+      document.getElementById('report-signal-badge').textContent = data.signal || '시그널 분석 완료';
+      document.getElementById('report-type-badge').textContent = data.archetype || '연애 시그널 분석';
+      document.getElementById('report-score').textContent = `${score}%`;
+      document.getElementById('report-headline').textContent = data.headline || '';
+      document.getElementById('report-mind').textContent = data.mind || '';
+      document.getElementById('report-advice').textContent = data.advice || '';
+
+      const circle = document.getElementById('score-circle');
+      const circumference = 264;
+      circle.style.strokeDashoffset = circumference - (score / 100) * circumference;
+
+      const m = data.metrics || {};
+      const items = [
+        { label: '호감 시그널', val: clampScore(m.affection, 72) },
+        { label: '대화 티키타카', val: clampScore(m.chemistry, 68) },
+        { label: '적극성·추진력', val: clampScore(m.initiative, 60) },
+        { label: '감정 공감도', val: clampScore(m.empathy, 75) },
+        { label: '밀당 밸런스', val: clampScore(m.balance, 64) },
+        { label: '신중함·안정감', val: clampScore(m.stability, 70) }
+      ];
+
+      drawHexRadarChart(items);
+      renderRadarStatsGrid(items);
+      lucide.createIcons();
+    }
+
+    function clampScore(val, fallback) {
+      const n = Number(val);
+      if (isNaN(n)) return fallback;
+      return Math.max(10, Math.min(100, Math.round(n)));
+    }
+
+    function drawHexRadarChart(items) {
+      const svg = document.getElementById('radar-svg');
+      const cx = 140;
+      const cy = 115;
+      const maxR = 66;
+      const angles = [-90, -30, 30, 90, 150, -150].map(deg => (deg * Math.PI) / 180);
+
+      let html = `
+        <defs>
+          <linearGradient id="skyRadarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#2563eb" stop-opacity="0.16" />
+          </linearGradient>
+        </defs>
+      `;
+
+      [0.25, 0.5, 0.75, 1].forEach((ratio, idx) => {
+        const pts = angles.map(a => {
+          const x = cx + maxR * ratio * Math.cos(a);
+          const y = cy + maxR * ratio * Math.sin(a);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        const strokeColor = idx === 3 ? '#bae6fd' : '#e0f2fe';
+        html += `<polygon points="${pts}" fill="none" stroke="${strokeColor}" stroke-width="1.2" />`;
+      });
+
+      angles.forEach(a => {
+        const x = cx + maxR * Math.cos(a);
+        const y = cy + maxR * Math.sin(a);
+        html += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e0f2fe" stroke-width="1.2" />`;
+      });
+
+      const dataPoints = items.map((item, i) => {
+        const r = (item.val / 100) * maxR;
+        const x = cx + r * Math.cos(angles[i]);
+        const y = cy + r * Math.sin(angles[i]);
+        return { x, y, val: item.val };
+      });
+
+      const polyStr = dataPoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      html += `<polygon points="${polyStr}" fill="url(#skyRadarGrad)" stroke="#0284c7" stroke-width="2.2" stroke-linejoin="round" />`;
+
+      dataPoints.forEach(p => {
+        html += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#0284c7" stroke="#ffffff" stroke-width="1.8" />`;
+      });
+
+      const labelConfigs = [
+        { x: 140, y: 24, anchor: 'middle' },
+        { x: 208, y: 74, anchor: 'start' },
+        { x: 208, y: 158, anchor: 'start' },
+        { x: 140, y: 210, anchor: 'middle' },
+        { x: 72, y: 158, anchor: 'end' },
+        { x: 72, y: 74, anchor: 'end' }
+      ];
+
+      items.forEach((item, i) => {
+        const cfg = labelConfigs[i];
+        html += `
+          <text x="${cfg.x}" y="${cfg.y}" text-anchor="${cfg.anchor}" fill="#334155" font-size="11" font-weight="700">${item.label}</text>
+          <text x="${cfg.x}" y="${cfg.y + 13}" text-anchor="${cfg.anchor}" fill="#0284c7" font-size="10" font-weight="800">${item.val}%</text>
+        `;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function renderRadarStatsGrid(items) {
+      const grid = document.getElementById('radar-stats-grid');
+      grid.innerHTML = items.map(item => `
+        <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-semibold text-slate-600">${item.label}</span>
+            <span class="text-xs font-extrabold text-sky-600">${item.val}점</span>
+          </div>
+          <div class="w-full h-1.5 bg-sky-100 rounded-full overflow-hidden">
+            <div class="h-full bg-sky-500 rounded-full" style="width: ${item.val}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function deliverSequentialBubbles(messages, saveToHistory = false) {
+      if (!Array.isArray(messages) || messages.length === 0) return;
+      state.isDelivering = true;
+      const sendBtn = document.getElementById('chat-send-btn');
+      if (sendBtn) sendBtn.disabled = true;
+
+      const container = document.getElementById('chat-messages');
+
+      for (let i = 0; i < messages.length; i++) {
+        const text = String(messages[i]).trim();
+        if (!text) continue;
+
+        const typingEl = document.createElement('div');
+        typingEl.className = 'flex justify-start bubble-animate';
+        typingEl.innerHTML = `
+          <div class="bg-white border border-sky-100 px-3.5 py-2.5 rounded-2xl rounded-bl-xs shadow-xs flex items-center gap-1">
+            <span class="w-1.5 h-1.5 bg-sky-400 rounded-full typing-dot"></span>
+            <span class="w-1.5 h-1.5 bg-sky-400 rounded-full typing-dot"></span>
+            <span class="w-1.5 h-1.5 bg-sky-400 rounded-full typing-dot"></span>
+          </div>
+        `;
+        container.appendChild(typingEl);
+        container.scrollTop = container.scrollHeight;
+
+        await new Promise(resolve => setTimeout(resolve, i === 0 ? 350 : 550));
+        typingEl.remove();
+
+        appendMessage('ai', text);
+      }
+
+      if (saveToHistory) {
+        state.chatHistory.push({
+          role: 'model',
+          parts: [{ text: messages.join('\n') }]
+        });
+      }
+
+      state.isDelivering = false;
+      if (sendBtn) sendBtn.disabled = false;
+    }
+
+    function initChatGreeting() {
+      const callName = getCallName();
+      const container = document.getElementById('chat-messages');
+      container.innerHTML = '';
+      state.chatHistory = [];
+
+      const initialBubbles = [
+        `안녕 ${callName}~ :)`,
+        `요즘 썸이나 연애 때문에 신경 쓰이는 일 있어?`,
+        `카톡 보내듯 편하게 얘기해 주면 내 친구 일처럼 같이 들어줄게 ㅎㅎ`
+      ];
+      deliverSequentialBubbles(initialBubbles, false);
+    }
+
+    function setupChatAfterAnalysis(report) {
+      const callName = getCallName();
+      const container = document.getElementById('chat-messages');
+      container.innerHTML = '';
+
+      const bubbles = (Array.isArray(report.chatBubbles) && report.chatBubbles.length > 0)
+        ? report.chatBubbles
+        : [
+            `네 ${callName}~ 방금 올린 내용 다 읽어봤어! :)`,
+            `${report.headline}`,
+            `리포트 그래프도 같이 확인해 보고, 제일 신경 쓰이는 부분 있으면 편하게 물어봐 ㅎㅎ`
+          ];
+
+      state.chatHistory = [
+        {
+          role: 'user',
+          parts: [{ text: `[상황 정보] 내 호칭: ${callName}, 성별: ${state.gender}, 관계 단계: ${state.stage}, 상담 스타일: ${state.persona}\n[입력한 상황/대화]\n${state.lastSituation}` }]
+        },
+        {
+          role: 'model',
+          parts: [{ text: bubbles.join('\n') }]
+        }
+      ];
+
+      deliverSequentialBubbles(bubbles, false);
+    }
+
+    function appendMessage(sender, text) {
+      const container = document.getElementById('chat-messages');
+      const wrapper = document.createElement('div');
+      wrapper.className = sender === 'user' ? 'flex justify-end bubble-animate' : 'flex justify-start bubble-animate';
+
+      const bubble = document.createElement('div');
+      bubble.className = sender === 'user'
+        ? 'max-w-[78%] bg-sky-500 text-white text-xs leading-relaxed px-3.5 py-2.5 rounded-2xl rounded-br-xs shadow-xs whitespace-pre-wrap'
+        : 'max-w-[82%] bg-white text-slate-800 border border-sky-100 text-xs leading-relaxed px-3.5 py-2.5 rounded-2xl rounded-bl-xs shadow-xs whitespace-pre-wrap';
+      bubble.textContent = text;
+
+      wrapper.appendChild(bubble);
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function submitChatMessage(e) {
+      e.preventDefault();
+      if (state.isDelivering) return;
+
+      const inputEl = document.getElementById('followup-input');
+      const msg = inputEl.value.trim();
+      if (!msg) return;
+
+      inputEl.value = '';
+      appendMessage('user', msg);
+      state.chatHistory.push({ role: 'user', parts: [{ text: msg }] });
+      updateProgress(state.progress + 18);
+
+      const sendBtn = document.getElementById('chat-send-btn');
+      sendBtn.disabled = true;
+
+      const callName = getCallName();
+      const systemPrompt = `너는 20~30대 연애 상담을 해주는 다정하고 센스 있는 친구야.
+사용자 호칭은 "${callName}", 성별은 "${state.gender}", 선택한 스타일은 "${state.persona}", 관계 단계는 "${state.stage}"야.
+중요 규칙:
+1. 한 번에 긴 글을 쓰지 말고, 실제 카카오톡으로 대화하듯 짧은 문장 3~5개로 나누어 배열로 응답해.
+2. 각 말풍선은 1~2문장 이내로 간결하고 임팩트 있게 작성해.
+3. 딱딱한 AI 말투는 절대 쓰지 말고, "네 ${callName}~", "~해보는 건 어때? :)", "ㅎㅎ" 같은 부드러운 친구 말투와 이모티콘을 자연스럽게 사용해.
+4. 반드시 아래 순수 JSON 형식으로만 응답해:
+{
+  "bubbles": [
+    "첫 번째 짧은 카톡 말풍선",
+    "두 번째 짧은 카톡 말풍선",
+    "세 번째 짧은 카톡 말풍선"
+  ]
+}`;
+
+      try {
+        const rawText = await callGeminiAPI({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: state.chatHistory,
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.8
+          }
+        }, MODEL_CHAT);
+
+        const cleaned = rawText.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(cleaned);
+        const bubbles = Array.isArray(parsed.bubbles) && parsed.bubbles.length > 0
+          ? parsed.bubbles
+          : [cleaned];
+
+        await deliverSequentialBubbles(bubbles, true);
+      } catch (err) {
+        appendMessage('ai', `앗 잠깐 연결이 매끄럽지 않았어 ㅠㅠ (${err.message}) 다시 한 번만 말해줄래?`);
+        sendBtn.disabled = false;
+      }
+    }
+
+    function resetApp() {
+      if (!confirm('입력한 내용과 상담 기록을 초기화할까? :)')) return;
+      document.getElementById('chat-input').value = '';
+      state.lastSituation = '';
+      state.lastReport = null;
+      updateProgress(15);
+      document.getElementById('report-content').classList.add('hidden');
+      document.getElementById('report-empty').classList.remove('hidden');
+      initChatGreeting();
+      switchTab('input');
+    }
+  </script>
+</body>
+</html>
