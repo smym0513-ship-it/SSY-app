@@ -10,27 +10,17 @@ module.exports = async function handler(req, res) {
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    const { payload, model } = body;
-    const requested = Array.isArray(model) ? model[0] : (model || 'gemini-3.5-flash-lite');
+    const { payload } = body;
 
-    // Vercel 무료 서버 10초 제한 안에 끝나도록 모델별 대기 시간 제한 설정
-    const attempts = requested.includes('lite')
-      ? [
-          { name: 'gemini-3.5-flash-lite', timeout: 5500 },
-          { name: 'gemini-3.8-flash', timeout: 3500 },
-        ]
-      : [
-          { name: 'gemini-4-hydrogen', timeout: 3500 },
-          { name: 'gemini-3.5-flash-lite', timeout: 5500 },
-        ];
-
+    // 무료 등급에서 가장 안정적이고 한도가 넉넉한(일 500회) 모델을 우선 호출
+    const models = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
     let lastStatus = 500;
-    let lastErrorMsg = 'AI 서버 응답이 지연되고 있습니다.';
+    let lastErrorMsg = 'AI 응답을 받지 못했습니다.';
 
-    for (const item of attempts) {
+    for (const modelName of models) {
       try {
         const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${item.name}:generateContent`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`,
           {
             method: 'POST',
             headers: {
@@ -38,7 +28,7 @@ module.exports = async function handler(req, res) {
               'x-goog-api-key': apiKey,
             },
             body: JSON.stringify(payload),
-            signal: AbortSignal.timeout(item.timeout),
+            signal: AbortSignal.timeout(9000),
           }
         );
 
@@ -48,6 +38,7 @@ module.exports = async function handler(req, res) {
           data = JSON.parse(rawText);
         } catch {
           lastStatus = response.status || 500;
+          lastErrorMsg = `서버 응답 해석 오류 (${response.status})`;
           continue;
         }
 
@@ -58,13 +49,13 @@ module.exports = async function handler(req, res) {
         lastStatus = response.status || 500;
         lastErrorMsg = data.error?.message || lastErrorMsg;
       } catch (err) {
-        lastErrorMsg = err.name === 'TimeoutError' ? '모델 응답 시간 초과' : err.message;
+        lastErrorMsg = err.name === 'TimeoutError'
+          ? 'AI가 리포트를 작성하는 데 시간이 조금 더 걸리고 있어요. 한 번 더 눌러주세요!'
+          : err.message;
       }
     }
 
-    return res.status(503).json({
-      error: '일시적으로 AI 서버 응답이 늦어지고 있어요. 5초 뒤에 다시 한 번 눌러주세요!',
-    });
+    return res.status(lastStatus).json({ error: lastErrorMsg });
   } catch (error) {
     return res.status(500).json({ error: `서버 연결 오류: ${error.message}` });
   }
